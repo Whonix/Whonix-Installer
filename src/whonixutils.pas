@@ -39,9 +39,6 @@ begin
 end;
 
 function EnsureExePath(var TargetPath: string; DefaultPath: string): boolean;
-var
-  Filename: string;
-  sl: TStringList;
 begin
   if FileExists(TargetPath) then
   begin
@@ -54,32 +51,18 @@ begin
     Exit(True);
   end;
 
-  Filename := ExtractFileName(DefaultPath);
-  TargetPath := FindDefaultExecutablePath(Filename);
+  // Not on Windows: there the search also looks in the current directory,
+  // and the installer runs as Administrator.
+  {$IFNDEF WINDOWS}
+  TargetPath := FindDefaultExecutablePath(ExtractFileName(DefaultPath));
   if FileExists(TargetPath) then
   begin
     Exit(True);
   end;
+  {$ENDIF}
 
-  sl := TStringList.Create;
-  try
-    {$IFDEF WINDOWS}
-    Execute('where /r C:\ ' + Filename, sl);
-    {$ELSE}
-    Execute('which ' + Filename, sl);
-    {$ENDIF}
-
-    if (sl.Count > 0) and FileExists(sl.Strings[0]) then
-    begin
-      TargetPath := sl.Strings[0];
-      Exit(True);
-    end;
-
-    TargetPath := '';
-    Exit(False);
-  finally
-    sl.Free;
-  end;
+  TargetPath := '';
+  Exit(False);
 end;
 
 function Execute(CommandLine: string; Output: TStrings): boolean;
