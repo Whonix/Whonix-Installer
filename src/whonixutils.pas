@@ -18,6 +18,7 @@ uses
 function AppDiskGetFreeSpace(const fn: string): int64;
 function EnsureExePath(var TargetPath: string; DefaultPath: string): boolean;
 function Execute(CommandLine: string; Output: TStrings): boolean;
+function System32Exe(const ExeName: string): string;
 procedure StreamSaveToFile(Stream: TStream; FileName: string; Output: TStrings);
 //procedure CopyUnblocked(FromStream, ToStream: TStream);
 
@@ -39,9 +40,6 @@ begin
 end;
 
 function EnsureExePath(var TargetPath: string; DefaultPath: string): boolean;
-var
-  Filename: string;
-  sl: TStringList;
 begin
   if FileExists(TargetPath) then
   begin
@@ -54,32 +52,26 @@ begin
     Exit(True);
   end;
 
-  Filename := ExtractFileName(DefaultPath);
-  TargetPath := FindDefaultExecutablePath(Filename);
+  // Not on Windows: there the search also looks in the current directory,
+  // and the installer runs as Administrator.
+  {$IFNDEF WINDOWS}
+  TargetPath := FindDefaultExecutablePath(ExtractFileName(DefaultPath));
   if FileExists(TargetPath) then
   begin
     Exit(True);
   end;
+  {$ENDIF}
 
-  sl := TStringList.Create;
-  try
-    {$IFDEF WINDOWS}
-    Execute('where /r C:\ ' + Filename, sl);
-    {$ELSE}
-    Execute('which ' + Filename, sl);
-    {$ENDIF}
+  TargetPath := '';
+  Exit(False);
+end;
 
-    if (sl.Count > 0) and FileExists(sl.Strings[0]) then
-    begin
-      TargetPath := sl.Strings[0];
-      Exit(True);
-    end;
-
-    TargetPath := '';
-    Exit(False);
-  finally
-    sl.Free;
-  end;
+function System32Exe(const ExeName: string): string;
+begin
+  // With a bare name, CreateProcess looks in the installer's own directory
+  // first, for example Downloads.
+  Exit('"' + GetEnvironmentVariable('SystemRoot') + '\System32\' + ExeName
+    + '"');
 end;
 
 function Execute(CommandLine: string; Output: TStrings): boolean;
