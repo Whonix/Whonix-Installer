@@ -18,6 +18,7 @@ uses
 function AppDiskGetFreeSpace(const fn: string): int64;
 function EnsureExePath(var TargetPath: string; DefaultPath: string): boolean;
 function Execute(CommandLine: string; Output: TStrings): boolean;
+function System32Exe(const ExeName: string): string;
 procedure StreamSaveToFile(Stream: TStream; FileName: string; Output: TStrings);
 //procedure CopyUnblocked(FromStream, ToStream: TStream);
 
@@ -63,6 +64,14 @@ begin
 
   TargetPath := '';
   Exit(False);
+end;
+
+function System32Exe(const ExeName: string): string;
+begin
+  // With a bare name, CreateProcess looks in the installer's own directory
+  // first, for example Downloads.
+  Exit('"' + GetEnvironmentVariable('SystemRoot') + '\System32\' + ExeName
+    + '"');
 end;
 
 function Execute(CommandLine: string; Output: TStrings): boolean;

@@ -381,7 +381,7 @@ begin
 
       SetNextStatus(3, 'Installing VC++ Redistributable...');
       try
-        ExecuteSuccess := Execute('cmd.exe /c ""' + UnpackPath
+        ExecuteSuccess := Execute(System32Exe('cmd.exe') + ' /c ""' + UnpackPath
           + 'vcredist.exe"" /install /quiet /norestart',
           InstallerForm.MemoOutput.Lines);
         if ExecuteSuccess = False then
@@ -418,7 +418,7 @@ begin
 
       SetNextStatus(5, 'Installing VirtualBox...');
       try
-        ExecuteSuccess := Execute('cmd.exe /c ""' + UnpackPath
+        ExecuteSuccess := Execute(System32Exe('cmd.exe') + ' /c ""' + UnpackPath
           + 'vbox.exe"" --silent --ignore-reboot',
           InstallerForm.MemoOutput.Lines);
         if ExecuteSuccess = False then
@@ -565,7 +565,8 @@ begin
 
       SetNextStatus(11, 'Installing Whonix-Starter...');
       try
-        ExecuteSuccess := Execute('msiexec /i "' + UnpackPath + 'WhonixStarter.msi"',
+        ExecuteSuccess := Execute(System32Exe('msiexec.exe') + ' /i "'
+          + UnpackPath + 'WhonixStarter.msi"',
           InstallerForm.MemoOutput.Lines);
         if ExecuteSuccess = False then
         begin
@@ -642,8 +643,8 @@ begin
 
     SetNextStatus(13, 'Running ' + ScriptType + ' script.');
     try
-      ExecuteSuccess := Execute('cmd.exe /c ""' + UnpackPath + ScriptFile
-        + '"" /q', InstallerForm.MemoOutput.Lines);
+      ExecuteSuccess := Execute(System32Exe('cmd.exe') + ' /c ""' + UnpackPath
+        + ScriptFile + '"" /q', InstallerForm.MemoOutput.Lines);
       if ExecuteSuccess = False then
       begin
         SetNextStatus(-1, 'The ' + ScriptType + ' script failed.');
